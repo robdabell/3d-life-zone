@@ -152,6 +152,35 @@ async function main() {
     await sleep(150);
     ok('transitions toggle off', await page.evaluate(() => window.__dbg.trans() === false));
 
+    console.log('\n[HUD collapse]');
+    await page.click('#hudToggle');
+    await sleep(100);
+    ok('HUD collapses to title bar', await page.evaluate(() => window.__dbg.hudCollapsed()));
+    ok('HUD body hidden when collapsed', await page.evaluate(
+      () => getComputedStyle(document.getElementById('hudBody')).display === 'none'));
+    await page.click('#hudToggle');
+    await sleep(100);
+    ok('HUD expands back', await page.evaluate(
+      () => !window.__dbg.hudCollapsed() &&
+            getComputedStyle(document.getElementById('hudBody')).display !== 'none'));
+
+    console.log('\n[object labels]');
+    ok('labels flag exists', await page.evaluate(() => !!document.getElementById('labels')));
+    await page.evaluate(() => {
+      const el = document.getElementById('labels');
+      el.checked = true; el.dispatchEvent(new Event('change'));
+    });
+    await sleep(200);
+    ok('labels toggle on', await page.evaluate(() => window.__dbg.labels === true));
+    ok('planets + comets labelled (10)', await page.evaluate(
+      () => window.__dbg.labelCount() === 10));
+    ok('label sprites have visible positions', await page.evaluate(() => {
+      const s = window.__dbg.sysGroup;
+      let found = false;
+      s.traverse((o) => { if (o.isSprite && o.parent.type === 'Group') found = found || o.scale.x > 0; });
+      return found;
+    }));
+
     console.log('\n[final error sweep]');
     ok('no JS errors across run', errs.length === 0, errs.join(' | '));
   } finally {

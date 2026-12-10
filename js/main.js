@@ -453,8 +453,8 @@ let beltMesh = null;
   const DOWN = new THREE.Vector3(0, -1, 0);
   const dir = new THREE.Vector3();
   for (const cdef of [
-    { q: 0.9,  Q: 3.8, tilt: 0.42,  period: 80,  M0: 0.3 },
-    { q: 1.25, Q: 2.9, tilt: -0.55, period: 130, M0: 2.6 },
+    { q: 0.9,  Q: 3.8, tilt: 0.42,  period: 80,  M0: 0.3, name: 'Halley' },
+    { q: 1.25, Q: 2.9, tilt: -0.55, period: 130, M0: 2.6, name: 'Encke' },
   ]) {
     const a = (cdef.q + cdef.Q) / 2, e = (cdef.Q - cdef.q) / (cdef.Q + cdef.q);
     const b = a * Math.sqrt(1 - e * e);
@@ -477,11 +477,53 @@ let beltMesh = null;
     grp.add(head); grp.add(tail);
     extrasGroup.add(grp);
     comets.push({ tilt: cdef.tilt, a, e, b, n: Math.PI * 2 / cdef.period,
-                  M: cdef.M0, grp, tail, dir: dir.clone(), DOWN });
+                  M: cdef.M0, grp, tail, dir: dir.clone(), DOWN, name: cdef.name });
   }
 }
 
 const beltDummy = new THREE.Object3D();
+
+/* ---------- name labels (gated by the "object labels" flag) ---------- */
+const labelGroup = new THREE.Group();
+labelGroup.visible = false;
+sysGroup.add(labelGroup);
+const makeLabel = (text) => {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  const font = '600 30px ui-monospace, Menlo, monospace';
+  ctx.font = font;
+  const w = Math.ceil(ctx.measureText(text).width) + 20;
+  c.width = w; c.height = 44;
+  ctx.font = font;
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,0.9)';
+  ctx.shadowBlur = 6;
+  ctx.fillStyle = '#dce8ff';
+  ctx.fillText(text, 10, c.height / 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: tex, transparent: true, depthWrite: false, depthTest: false }));
+  spr.renderOrder = 20;
+  // sprites carry their own size; sysGroup scales the whole orrery, so
+  // pick a fixed fraction of a zone-unit that stays legible while orbiting
+  spr.userData.aspect = w / c.height;
+  return spr;
+};
+const LABEL_H = 0.085;               // label height in zone units
+const setLabel = (spr, x, y, z, lift) => {
+  spr.position.set(x, y + lift, z);
+  spr.scale.set(LABEL_H * spr.userData.aspect, LABEL_H, 1);
+};
+sysBodies.forEach((b, i) => {
+  b.label = makeLabel(PLANETS[i].name);
+  labelGroup.add(b.label);
+});
+for (const c of comets) {
+  c.label = makeLabel(c.name);
+  c.label.visible = false;   // shown only with extras + labels
+  labelGroup.add(c.label);
+}
 
 function updateSystem(dt) {
   if (!sysGroup.visible) return;
@@ -494,6 +536,9 @@ function updateSystem(dt) {
                         Math.sin(b.angle) * b.radius);
     b.mesh.scale.setScalar(b.size);
     b.mesh.rotation.y += dt * 0.8;
+    if (labelGroup.visible)
+      setLabel(b.label, b.mesh.position.x, b.mesh.position.y,
+               b.mesh.position.z, b.size + 0.09);
     if (b.moons) for (const m of b.moons) {
       m.angle += m.speed * dt;
       m.mesh.position.set(
@@ -528,6 +573,8 @@ function updateSystem(dt) {
       c.dir.set(x, y, z).normalize();
       c.tail.quaternion.setFromUnitVectors(c.DOWN, c.dir);
       c.tail.scale.set(1, THREE.MathUtils.clamp(1.3 / r, 0.5, 2.5), 1);
+      if (labelGroup.visible)
+        setLabel(c.label, x, y, z, 0.07);
     }
   }
 }
@@ -539,6 +586,16 @@ $('orbits').onchange = () => {
 };
 $('extras').onchange = () => {
   moonGroup.visible = extrasGroup.visible = $('extras').checked;
+  for (const c of comets) c.label.visible = $('extras').checked;
+};
+$('labels').onchange = () => {
+  labelGroup.visible = $('labels').checked;
+};
+
+/* HUD collapse: title bar stays, everything else hides */
+$('hudToggle').onclick = () => {
+  const collapsed = $('hud').classList.toggle('collapsed');
+  $('hudToggle').textContent = collapsed ? 'show' : 'hide';
 };
 
 /* ---------- cell boxes (instanced) ---------- */
@@ -894,4 +951,7 @@ window.__dbg = {
   get transCount() { return transGeo.drawRange.count / 2; },
   trans: () => transLines.visible,
   comets, sysGroup, extrasGroup, beltBodies, moonGroup,
+  get labels() { return labelGroup.visible; },
+  labelCount: () => labelGroup.children.length,
+  hudCollapsed: () => document.getElementById('hud').classList.contains('collapsed'),
 };

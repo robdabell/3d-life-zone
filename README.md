@@ -5,7 +5,9 @@ An isometric 3D version of Conway's Game of Life running inside a resizable
 or spherical ball). Living cells are rendered as photo-textured cubes (or
 spheres, or a marching-cubes surface), lit by an orbiting sun, with birth/death
 transition lines and an optional solar-system orrery of planets, moons, an
-asteroid belt, and comets on inclined Kepler ellipses.
+asteroid belt, and named comets on inclined Kepler ellipses. The control panel
+collapses to its title bar ("hide"/"show"), and an "object labels" flag puts
+name sprites on the planets and comets.
 
 ## Project layout
 

@@ -26,7 +26,11 @@
 <body>
 <div id="app"></div>
 <div id="hud">
-  <h1>3D LIFE ZONE</h1>
+  <div id="hudHead">
+    <h1>3D LIFE ZONE</h1>
+    <button id="hudToggle" title="collapse / expand panel">hide</button>
+  </div>
+  <div id="hudBody">
   <div class="row"><label>zone</label>
     <select id="size">
       <option>4</option><option>8</option><option selected>16</option><option>32</option>
@@ -84,6 +88,10 @@
     <span class="val" style="font-size:10px">moon orbits, asteroid belt, comets</span>
   </div>
   <div class="row">
+    <span class="chk"><input type="checkbox" id="labels"> <label for="labels" style="flex:0">object labels</label></span>
+    <span class="val" style="font-size:10px">names on planets &amp; comets</span>
+  </div>
+  <div class="row">
     <span class="chk"><input type="checkbox" id="trans" checked> <label for="trans" style="flex:0">transitions</label></span>
     <span class="val" style="font-size:10px">green = birth · red = death</span>
   </div>
@@ -94,6 +102,7 @@
   </div>
   <div id="stats">gen 0 · pop 0 · —/s</div>
   <div id="hint">drag = orbit · scroll = zoom · paint mode: drag to draw</div>
+  </div>
 </div>
 
 <script type="module" src="js/main.js"></script>

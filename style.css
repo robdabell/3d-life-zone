@@ -6,7 +6,13 @@
     border-radius: 10px; padding: 12px 14px; color: #cfe0ff; font-size: 12px;
     width: 240px; backdrop-filter: blur(6px); user-select: none;
   }
-  #hud h1 { font-size: 13px; margin: 0 0 8px; color: #9db9ff; letter-spacing: 0.06em; }
+  #hud h1 { font-size: 13px; margin: 0; color: #9db9ff; letter-spacing: 0.06em; }
+  #hudHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #hudToggle { font-size: 10px; padding: 2px 8px; color: #7f95c4; }
+  #hudBody { margin-top: 8px; }
+  #hud.collapsed { width: auto; padding: 8px 10px; }
+  #hud.collapsed #hudHead { gap: 12px; }
+  #hud.collapsed #hudBody { display: none; }
   .row { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
   .row label { flex: 0 0 62px; color: #7f95c4; }
   .row .val { flex: 0 0 34px; text-align: right; color: #e8f0ff; }
