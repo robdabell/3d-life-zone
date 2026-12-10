@@ -1,0 +1,13 @@
+{
+  "name": "3d-life-zone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Isometric 3D Game of Life zone with photo skybox and solar-system orrery",
+  "scripts": {
+    "test": "node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.0.0"
+  }
+}
